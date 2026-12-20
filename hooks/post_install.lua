@@ -22,14 +22,14 @@ function PLUGIN:PostInstall(ctx)
                 .. 'if ($nested) { Get-ChildItem -LiteralPath $nested.FullName -Force | Move-Item -Destination $dest -Force; Remove-Item -LiteralPath $nested.FullName -Force }; '
                 .. 'Set-Location -LiteralPath $dest; '
                 .. "$env:NODE_OPTIONS = '--max-old-space-size=6144'; "
-                .. 'pnpm install --frozen-lockfile; '
-                .. 'pnpm build'
+                .. 'pnpm install --frozen-lockfile; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; '
+                .. 'pnpm build; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }'
                 .. '"',
             dest
         )
         local ok = os.execute(build_cmd)
-        if not ok then
-            error("Failed to build n8n monorepo from source in " .. dest)
+        if ok ~= true and ok ~= 0 then
+            error("Failed to build n8n monorepo from source in " .. dest .. " (exit: " .. tostring(ok) .. ")")
         end
 
         os.execute(
