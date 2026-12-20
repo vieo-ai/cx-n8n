@@ -74,15 +74,15 @@ function PLUGIN:PostInstall(ctx)
             .. 'fi; '
             .. 'export NODE_OPTIONS="--max-old-space-size=6144"; '
             .. 'pnpm install --frozen-lockfile; '
-            .. 'pnpm build; '
-            .. 'mkdir -p "%s"',
-        dest,
-        bin_dir
+            .. 'pnpm build',
+        dest
     )
     local ok = os.execute(build_cmd)
-    if not ok then
-        error("Failed to build n8n monorepo from source in " .. dest)
+    if ok ~= true and ok ~= 0 then
+        error("Failed to build n8n monorepo from source in " .. dest .. " (exit: " .. tostring(ok) .. ")")
     end
+
+    os.execute(string.format('mkdir -p "%s"', bin_dir))
 
     local posix_shim = table.concat({
         "#!/usr/bin/env bash",
